@@ -1,0 +1,15 @@
+{
+  "zenoti": {
+    "command": "node",
+    "args": [
+      "/mnt/d/git-org/tacit-code/zenoti-mcp-server/dist/index.js"
+    ],
+    "env": {
+      "ZENOTI_API_KEY": "your_actual_api_key_here",
+      "ZENOTI_API_URL": "https://api.zenoti.com",
+      "ZENOTI_CENTER_ID": "your_center_id_here",
+      "ZENOTI_ORG_ID": "your_organization_id_here",
+      "ZENOTI_ACCOUNT_NAME": "your_account_name"
+    }
+  }
+}

@@ -17,6 +17,9 @@ build/
 .env.local
 .env.*.local
 
+# Claude Code config with credentials
+claude-code-mcp-config.json
+
 # IDE
 .vscode/
 .idea/
