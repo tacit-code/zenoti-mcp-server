@@ -124,7 +124,7 @@ async function testWithServer(testName?: string) {
     // List available tools
     console.log('📋 Available Tools:');
     const tools = await client.listTools();
-    tools.tools.forEach(tool => {
+    tools.tools.forEach((tool: any) => {
       console.log(`  - ${tool.name}: ${tool.description}`);
     });
     console.log('');

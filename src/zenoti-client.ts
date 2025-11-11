@@ -20,8 +20,8 @@ export interface ZenotiError {
 
 export class ZenotiClient {
   private config: ZenotiConfig;
-  private accessToken?: string;
-  private tokenExpiry?: Date;
+  // private accessToken?: string;  // Reserved for future bearer token implementation
+  // private tokenExpiry?: Date;     // Reserved for future bearer token implementation
 
   constructor(config?: Partial<ZenotiConfig>) {
     this.config = {
@@ -124,37 +124,38 @@ export class ZenotiClient {
     // return `bearer ${this.accessToken}`;
   }
 
-  /**
-   * Generate access token from API key
-   */
-  private async generateAccessToken(): Promise<void> {
-    const response = await fetch(`${this.config.apiUrl}/v1/tokens`, {
-      method: 'POST',
-      headers: {
-        'Authorization': `apikey ${this.config.apiKey}`,
-        'Content-Type': 'application/json',
-      },
-    });
+  // Bearer token implementation methods (reserved for future use)
+  // /**
+  //  * Generate access token from API key
+  //  */
+  // private async generateAccessToken(): Promise<void> {
+  //   const response = await fetch(`${this.config.apiUrl}/v1/tokens`, {
+  //     method: 'POST',
+  //     headers: {
+  //       'Authorization': `apikey ${this.config.apiKey}`,
+  //       'Content-Type': 'application/json',
+  //     },
+  //   });
 
-    if (!response.ok) {
-      throw new Error('Failed to generate access token');
-    }
+  //   if (!response.ok) {
+  //     throw new Error('Failed to generate access token');
+  //   }
 
-    const data = await response.json() as any;
-    this.accessToken = data.access_token;
+  //   const data = await response.json() as any;
+  //   this.accessToken = data.access_token;
 
-    // Set token expiry (usually 1 hour)
-    this.tokenExpiry = new Date();
-    this.tokenExpiry.setHours(this.tokenExpiry.getHours() + 1);
-  }
+  //   // Set token expiry (usually 1 hour)
+  //   this.tokenExpiry = new Date();
+  //   this.tokenExpiry.setHours(this.tokenExpiry.getHours() + 1);
+  // }
 
-  /**
-   * Check if token is expired
-   */
-  private isTokenExpired(): boolean {
-    if (!this.tokenExpiry) return true;
-    return new Date() >= this.tokenExpiry;
-  }
+  // /**
+  //  * Check if token is expired
+  //  */
+  // private isTokenExpired(): boolean {
+  //   if (!this.tokenExpiry) return true;
+  //   return new Date() >= this.tokenExpiry;
+  // }
 
   /**
    * Parse error response

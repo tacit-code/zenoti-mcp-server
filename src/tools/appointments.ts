@@ -98,11 +98,11 @@ const listAppointments: AppointmentTool = {
     const summary = {
       total: formatted.length,
       by_status: {
-        pending: formatted.filter(a => a.status === 'Pending').length,
-        confirmed: formatted.filter(a => a.status === 'Confirmed').length,
-        completed: formatted.filter(a => a.status === 'Completed').length,
-        cancelled: formatted.filter(a => a.status === 'Cancelled').length,
-        no_shows: formatted.filter(a => a.status === 'No-show').length,
+        pending: formatted.filter((a: any) => a.status === 'Pending').length,
+        confirmed: formatted.filter((a: any) => a.status === 'Confirmed').length,
+        completed: formatted.filter((a: any) => a.status === 'Completed').length,
+        cancelled: formatted.filter((a: any) => a.status === 'Cancelled').length,
+        no_shows: formatted.filter((a: any) => a.status === 'No-show').length,
       },
     };
 

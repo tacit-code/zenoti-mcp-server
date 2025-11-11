@@ -502,10 +502,10 @@ const listAppointmentForms: InvoiceTool = {
     // Group by status
     const summary = {
       total: formList.length,
-      submitted: formList.filter(f => f.status === 'Submitted').length,
-      filled: formList.filter(f => f.status === 'Filled').length,
-      pending: formList.filter(f => f.status === 'Pending').length,
-      required_pending: formList.filter(f => f.required && f.status === 'Pending').length,
+      submitted: formList.filter((f: any) => f.status === 'Submitted').length,
+      filled: formList.filter((f: any) => f.status === 'Filled').length,
+      pending: formList.filter((f: any) => f.status === 'Pending').length,
+      required_pending: formList.filter((f: any) => f.required && f.status === 'Pending').length,
     };
 
     return {

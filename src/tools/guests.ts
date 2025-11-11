@@ -492,10 +492,10 @@ const getGuestAppointments: GuestTool = {
     // Calculate statistics
     const stats = {
       total_appointments: formatted.length,
-      completed: formatted.filter(a => a.status === 'Completed').length,
-      cancelled: formatted.filter(a => a.status === 'Cancelled').length,
-      no_shows: formatted.filter(a => a.status === 'No-show').length,
-      upcoming: formatted.filter(a => new Date(a.date) >= new Date()).length,
+      completed: formatted.filter((a: any) => a.status === 'Completed').length,
+      cancelled: formatted.filter((a: any) => a.status === 'Cancelled').length,
+      no_shows: formatted.filter((a: any) => a.status === 'No-show').length,
+      upcoming: formatted.filter((a: any) => new Date(a.date) >= new Date()).length,
     };
 
     return {
