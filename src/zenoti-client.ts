@@ -87,9 +87,9 @@ export class ZenotiClient {
         // Parse response
         const contentType = response.headers.get('content-type');
         if (contentType?.includes('application/json')) {
-          return await response.json();
+          return await response.json() as T;
         } else {
-          return await response.text() as any;
+          return await response.text() as any as T;
         }
       } catch (error) {
         lastError = error as Error;
