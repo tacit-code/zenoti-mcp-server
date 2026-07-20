@@ -1,6 +1,6 @@
 {
   "name": "zenoti-mcp-server",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "mcpName": "com.jamesrosingmd/zenoti",
   "description": "MCP server for Zenoti spa/wellness/medspa management — guests, appointments, bookings, invoices",
   "main": "dist/index.js",
