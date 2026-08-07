@@ -1,308 +1,135 @@
 # Zenoti MCP Server
 
-A Model Context Protocol (MCP) server that provides intelligent access to the Zenoti spa/wellness management API. Designed for AI agents to efficiently manage appointments, guests, services, and billing workflows.
+A Model Context Protocol (MCP) server for the [Zenoti](https://www.zenoti.com/) spa/wellness/medspa management platform. Exposes appointments, guests, service booking, invoices, catalog, and forms as tools an AI agent can call.
 
 ### Hosted version available
 
 Do not want to manage credentials, hosting, and updates yourself? [DOCK](https://dockhq.vercel.app) is the managed version of this server: encrypted per-practice auth, audit logs, draft-first write actions, and a workflow library. Founding practices lock lifetime pricing: Front Desk $49/mo (Zenoti), Billing Desk $99/mo (Tebra, BAA included), Full Practice $129/mo (both). https://dockhq.vercel.app
 
-## Features
-
-### Workflow-Centric Tools
-- **Complete Service Booking**: Single tool handles the entire 4-step booking flow
-- **Guest Lifecycle Management**: Create, search, update guests with smart defaults
-- **Appointment Management**: Check-in, status updates, and progress tracking
-- **Invoice & Payment**: Retrieve, confirm, and close invoices with proper error handling
-- **Forms & Feedback**: List forms, retrieve data, and submit feedback
-
-### Agent-Optimized Design
-- **Context-Efficient Responses**: Returns only essential information by default
-- **Smart Error Messages**: Guides agents toward correct usage patterns
-- **Workflow Consolidation**: Combines related operations into single tools
-- **Human-Readable Outputs**: Uses names over IDs, dates in readable format
-
 ## Installation
 
-1. Clone the repository:
 ```bash
-git clone https://github.com/yourusername/zenoti-mcp-server.git
+npm install -g zenoti-mcp-server
+```
+
+Or run from source:
+
+```bash
+git clone https://github.com/tacit-code/zenoti-mcp-server.git
 cd zenoti-mcp-server
-```
-
-2. Install dependencies:
-```bash
 npm install
-```
-
-3. Configure environment variables:
-```bash
-cp .env.example .env
-# Edit .env with your Zenoti API credentials
-```
-
-4. Build the server:
-```bash
 npm run build
 ```
 
 ## Configuration
 
-### Environment Variables
+| Variable | Required | Description |
+|---|---|---|
+| `ZENOTI_API_KEY` | yes | API key from Zenoti Admin → Settings → Apps (create a backend app) |
+| `ZENOTI_API_URL` | no | Base URL, default `https://api.zenoti.com` (with or without `/v1`) |
+| `ZENOTI_CENTER_ID` | recommended | Default center GUID; tools accept `center_id` to override per call |
 
-- `ZENOTI_API_KEY`: Your Zenoti API key (required)
-- `ZENOTI_API_URL`: Zenoti API base URL (default: https://api.zenoti.com)
-- `ZENOTI_CENTER_ID`: Default center ID for operations
-- `ZENOTI_ORG_ID`: Your organization ID
-
-### Obtaining API Credentials
-
-1. Log into Zenoti Admin
-2. Navigate to: Admin > Setup > Apps (organization level)
-3. Create a new backend app
-4. Assign necessary module permissions (avoid global permissions)
-5. Copy the API key (valid for 1 year)
-
-## Usage
-
-### Running the Server
-
-```bash
-# Development mode with auto-reload
-npm run dev
-
-# Production mode
-npm start
-
-# Test the server with example client
-npm test
-```
-
-### Connecting from Claude Desktop
-
-Add to your Claude Desktop configuration (`claude_desktop_config.json`):
+Claude Desktop / Claude Code config:
 
 ```json
 {
   "mcpServers": {
     "zenoti": {
-      "command": "node",
-      "args": ["/path/to/zenoti-mcp-server/dist/index.js"],
+      "command": "npx",
+      "args": ["-y", "zenoti-mcp-server"],
       "env": {
         "ZENOTI_API_KEY": "your_api_key",
-        "ZENOTI_API_URL": "https://api.zenoti.com",
-        "ZENOTI_CENTER_ID": "your_center_id"
+        "ZENOTI_CENTER_ID": "your_center_guid"
       }
     }
   }
 }
 ```
 
-## Available Tools
+The server starts even without credentials and returns a readable configuration error on each tool call, so a misconfigured client shows the problem instead of crash-looping.
 
-### Service Booking
+## Tools
 
-#### `book_service`
-Complete 4-step service booking workflow in a single tool.
+### Catalog
+| Tool | Purpose |
+|---|---|
+| `zenoti-centers-list` | List organization centers (find center GUIDs) |
+| `zenoti-services-list` | Services of a center (compact by default, `verbose` for raw) |
+| `zenoti-services-get` | Full service details |
+| `zenoti-therapists-list` | Therapists of a center, optionally filtered to a service |
+| `zenoti-employee-schedules` | Who is on shift for a date range (date-scoped staffing) |
 
-**Parameters:**
-- `guest_id` (required): Guest ID or search query
-- `service_id` (required): Service ID or name
-- `date` (required): Appointment date (YYYY-MM-DD)
-- `time` (optional): Preferred time (HH:MM)
-- `therapist_id` (optional): Therapist ID or name
-- `notes` (optional): Booking notes
-- `pay_later` (optional): Skip payment (default: true)
+### Guests
+| Tool | Purpose |
+|---|---|
+| `zenoti-guests-search` | Search by name/email/phone/code/tags (≥1 criterion required) |
+| `zenoti-guests-create` | Create a guest profile |
+| `zenoti-guests-get` | Guest details by GUID |
+| `zenoti-guests-update` | Update fields — does a safe read-merge-write (Zenoti replaces the whole object on update) |
+| `zenoti-guests-appointments` | Appointment history for a guest |
+| `zenoti-guests-notes-list` / `zenoti-guests-notes-add` | Guest notes and profile alerts |
+| `zenoti-guests-memberships` | Guest's memberships (status, credits, dues) |
+| `zenoti-guests-packages` | Guest's packages/series with remaining redemptions |
 
-**Example:**
-```json
-{
-  "guest_id": "john.doe@email.com",
-  "service_id": "Deep Tissue Massage",
-  "date": "2025-11-15",
-  "time": "14:00"
-}
-```
+### Appointments
+| Tool | Purpose |
+|---|---|
+| `zenoti-appointments-list` | Center appointments for a date range (compact by default) |
+| `zenoti-appointments-get` | Appointment details (`appointment_id`) |
+| `zenoti-appointments-checkin` / `zenoti-appointments-undo-checkin` | Check-in state (`appointment_group_id`) |
+| `zenoti-appointments-noshow` | Mark no-show (`appointment_group_id`) |
+| `zenoti-appointments-progress` | Start/open/complete service (`appointment_id`) |
+| `zenoti-appointments-cancel` | Cancel a booking (by `invoice_id`) |
+| `zenoti-appointments-reschedule` | Start a reschedule (creates a booking draft tied to the invoice) |
 
-### Guest Management
+### Booking flow
+1. `zenoti-availability-slots` — creates a booking draft for guest+service+date and returns `booking_id` plus open slots
+2. `zenoti-booking-reserve` — hold a chosen slot (holds are short-lived)
+3. `zenoti-booking-confirm` — finalize; the response includes the invoice
 
-#### `search_guests`
-Search for guests by name, email, or phone.
+### Invoices
+| Tool | Purpose |
+|---|---|
+| `zenoti-invoices-get` | Invoice with line items, payments, and optional dues/fees |
+| `zenoti-invoices-pay-custom` | Record a cash/custom payment (financial action) |
+| `zenoti-invoices-pay-card` | Charge the guest's card on file (financial action) |
+| `zenoti-invoices-close` | Close a fully-paid invoice |
+| `zenoti-invoices-email` | Email the receipt/invoice to the guest |
+| `zenoti-invoices-confirm-visit` | Confirm (or undo-confirm) the visit — a scheduling status, despite living on the invoice |
 
-**Parameters:**
-- `query` (required): Search query
-- `limit` (optional): Max results (default: 10)
+### Reports
+| Tool | Purpose |
+|---|---|
+| `zenoti-reports-sales` | What was sold over a date range |
+| `zenoti-reports-collections` | Money received over a date range |
 
-#### `create_guest`
-Create a new guest profile.
+### Forms & feedback
+| Tool | Purpose |
+|---|---|
+| `zenoti-forms-list` / `zenoti-forms-get` | Forms and submitted form data of an appointment |
+| `zenoti-guest-forms-list` | Forms on a guest profile |
+| `zenoti-feedback-submit` | Insert externally collected guest feedback |
 
-**Parameters:**
-- `first_name` (required)
-- `last_name` (required)
-- `email` (optional)
-- `phone` (optional)
-- `gender` (optional)
-- `date_of_birth` (optional)
+## Zenoti API gotchas this server handles
 
-### Appointment Management
-
-#### `list_appointments`
-List appointments with filters.
-
-**Parameters:**
-- `start_date` (required): Start date (YYYY-MM-DD)
-- `end_date` (optional): End date (default: start_date)
-- `status` (optional): Filter by status
-- `guest_id` (optional): Filter by guest
-- `limit` (optional): Max results (default: 50)
-
-#### `check_in_appointment`
-Check in a guest for their appointment.
-
-**Parameters:**
-- `appointment_id` (required): Appointment or group ID
-
-#### `update_appointment_status`
-Update appointment status (confirm, cancel, no-show).
-
-**Parameters:**
-- `appointment_id` (required)
-- `status` (required): "confirmed", "cancelled", "no_show"
-- `reason` (optional): Cancellation reason
-
-### Invoice & Payment
-
-#### `get_invoice`
-Retrieve invoice details.
-
-**Parameters:**
-- `invoice_id` (required)
-- `include_details` (optional): Include line items (default: true)
-
-#### `close_invoice`
-Process payment and close invoice.
-
-**Parameters:**
-- `invoice_id` (required)
-- `payment_method` (optional): Payment type
-- `amount` (optional): Payment amount
-
-### Forms & Feedback
-
-#### `list_appointment_forms`
-Get forms for an appointment.
-
-**Parameters:**
-- `appointment_id` (required)
-
-#### `submit_feedback`
-Submit guest feedback for appointment.
-
-**Parameters:**
-- `appointment_id` (required)
-- `rating` (required): 1-5 or 1-10
-- `comments` (optional)
-
-## Error Handling
-
-The server provides actionable error messages to guide agents:
-
-```json
-{
-  "error": "No available slots found",
-  "suggestion": "Try a different date or remove therapist preference",
-  "alternatives": ["2025-11-16", "2025-11-17"]
-}
-```
-
-## Rate Limiting
-
-The server implements intelligent rate limiting:
-- Automatic retry with exponential backoff
-- Rate limit status in responses
-- Suggestions for reducing API calls
+- **Three identifiers in one workflow.** Check-in/no-show/feedback take `appointment_group_id`; details/progress/forms take `appointment_id`; cancel and payments take `invoice_id`. Tool schemas name the exact one required.
+- **Guest updates replace the whole object.** The update tool fetches the current profile and merges your changes; a naive partial `PUT` would erase fields.
+- **Rate limit is 60 calls/minute** (org-wide). The HTTP layer honors `Retry-After` on 429. Reads also retry on 5xx/network failures/timeouts; writes retry **only** on 429 (a rate-limit rejection was never processed, so retrying can't duplicate a booking — any other write failure surfaces immediately).
+- **Pagination caps at `size=100`**; larger values are rejected by Zenoti with a 422.
+- **Webhooks have no subscription API** — they are configured in the Zenoti web UI (Admin → Webhooks) and require the Zenoti API package. This server intentionally has no webhook tool.
+- **Undocumented numeric enums.** Gender and appointment-progress codes aren't in Zenoti's public docs; the mappings used here are documented in the tool descriptions and can be overridden (`progress_code`).
 
 ## Development
 
-### Project Structure
-
-```
-zenoti-mcp-server/
-├── src/
-│   ├── index.ts           # MCP server entry point
-│   ├── zenoti-client.ts   # Zenoti API client
-│   ├── tools/             # Tool implementations
-│   │   ├── booking.ts     # Service booking tools
-│   │   ├── guests.ts      # Guest management tools
-│   │   ├── appointments.ts # Appointment tools
-│   │   └── invoices.ts    # Invoice tools
-│   ├── utils/             # Shared utilities
-│   │   ├── errors.ts      # Error handling
-│   │   ├── formatters.ts  # Response formatting
-│   │   └── validators.ts  # Input validation
-│   └── test-client.ts     # Test client
-├── package.json
-├── tsconfig.json
-└── README.md
-```
-
-### Testing
-
-Run the test client to verify functionality:
-
 ```bash
-npm test
+npm run dev        # run from source (tsx)
+npm test           # unit + end-to-end tests (mock Zenoti API; no real credentials needed)
+npm run typecheck  # tsc --noEmit
+npm run build      # emit dist/
 ```
 
-The test client demonstrates:
-- Service booking workflow
-- Guest search and creation
-- Appointment management
-- Error handling
-
-## Best Practices
-
-### For AI Agents
-
-1. **Use search before create**: Always search for existing guests before creating
-2. **Handle partial matches**: Guest search returns fuzzy matches
-3. **Respect rate limits**: Use suggested delays between requests
-4. **Check availability first**: Query slots before attempting bookings
-5. **Use human-readable inputs**: Names work as well as IDs
-
-### For Developers
-
-1. **Environment-specific apps**: Create separate Zenoti apps for dev/staging/prod
-2. **Minimal permissions**: Grant only necessary module permissions
-3. **Token refresh**: Implement token refresh for long-running sessions
-4. **Error logging**: Monitor failed requests for API issues
-5. **Webhook integration**: Consider webhooks for real-time updates
-
-## Troubleshooting
-
-### Common Issues
-
-1. **API Key Authorization Denied (Error 602)**
-   - Verify API key is correct and not expired
-   - Check app has necessary permissions in Zenoti
-   - Ensure using correct center_id
-
-2. **No Available Slots**
-   - Check service is bookable online
-   - Verify therapist works on requested date
-   - Try without therapist preference
-
-3. **Guest Not Found**
-   - Search uses fuzzy matching
-   - Try partial name or email
-   - Check guest exists in correct center
+The e2e suite spawns the real server over stdio via the MCP SDK client and asserts every tool's method, path, query, and body against Zenoti's documented endpoints.
 
 ## License
 
-MIT License - See LICENSE file for details
-
-## Support
-
-For issues or questions:
-- GitHub Issues: [zenoti-mcp-server/issues](https://github.com/yourusername/zenoti-mcp-server/issues)
-- Zenoti API Docs: [docs.zenoti.com](https://docs.zenoti.com)
-- MCP Protocol: [modelcontextprotocol.io](https://modelcontextprotocol.io)
+MIT

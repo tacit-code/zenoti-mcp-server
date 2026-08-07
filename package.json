@@ -1,10 +1,9 @@
 {
   "name": "zenoti-mcp-server",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "mcpName": "com.jamesrosingmd/zenoti",
   "description": "MCP server for Zenoti spa/wellness/medspa management — guests, appointments, bookings, invoices",
   "main": "dist/index.js",
-  "types": "dist/index.d.ts",
   "type": "module",
   "bin": {
     "zenoti-mcp-server": "dist/index.js"
@@ -20,7 +19,8 @@
     "prepublishOnly": "npm run build",
     "dev": "tsx src/index.ts",
     "start": "node dist/index.js",
-    "test": "tsx src/test-client.ts"
+    "test": "tsx --test test/*.test.ts",
+    "typecheck": "tsc --noEmit"
   },
   "keywords": [
     "mcp",
@@ -47,11 +47,9 @@
     "node": ">=18"
   },
   "dependencies": {
-    "@modelcontextprotocol/sdk": "^0.6.0",
-    "axios": "^1.13.2",
+    "@modelcontextprotocol/sdk": "^1.30.0",
     "dotenv": "^16.4.5",
-    "node-fetch": "^3.3.2",
-    "zod": "^3.23.8"
+    "zod": "^3.25.76"
   },
   "devDependencies": {
     "@types/node": "^22.19.1",

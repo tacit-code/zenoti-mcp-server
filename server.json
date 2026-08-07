@@ -6,41 +6,34 @@
     "url": "https://github.com/tacit-code/zenoti-mcp-server",
     "source": "github"
   },
-  "version": "1.0.1",
+  "version": "1.1.0",
   "packages": [
     {
       "registryType": "npm",
       "identifier": "zenoti-mcp-server",
-      "version": "1.0.1",
+      "version": "1.1.0",
       "transport": {
         "type": "stdio"
       },
       "environmentVariables": [
         {
           "name": "ZENOTI_API_KEY",
-          "description": "Zenoti API key from Org Settings → API",
+          "description": "Zenoti API key from Admin → Settings → Apps (backend app)",
           "isRequired": true,
           "format": "string",
           "isSecret": true
         },
         {
           "name": "ZENOTI_API_URL",
-          "description": "Zenoti API base URL (e.g. https://api.zenoti.com/v1)",
-          "isRequired": true,
+          "description": "Zenoti API base URL (default https://api.zenoti.com)",
+          "isRequired": false,
           "format": "string",
           "isSecret": false
         },
         {
           "name": "ZENOTI_CENTER_ID",
-          "description": "Center/location identifier",
-          "isRequired": true,
-          "format": "string",
-          "isSecret": false
-        },
-        {
-          "name": "ZENOTI_ORG_ID",
-          "description": "Organization identifier",
-          "isRequired": true,
+          "description": "Default center GUID used when tools omit center_id (recommended)",
+          "isRequired": false,
           "format": "string",
           "isSecret": false
         }

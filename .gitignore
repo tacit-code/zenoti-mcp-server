@@ -1,16 +1,9 @@
 # Dependencies
 node_modules/
-package-lock.json
-yarn.lock
-pnpm-lock.yaml
 
 # Build outputs
 dist/
 build/
-*.js
-*.js.map
-*.d.ts
-*.d.ts.map
 
 # Environment variables
 .env
